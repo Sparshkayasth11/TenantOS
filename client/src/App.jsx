@@ -1,30 +1,165 @@
-import { useState } from "react";
+import { useState } from 'react'
+import { Sparkles, Check, Globe, ShieldCheck, Eye, EyeOff } from 'lucide-react'
+import './App.css'
+
+// Dummy company data. In Week 2 this will come from the backend API.
+const tenants = {
+  'company-a': { name: 'Company A', primary: '#3347D5', hover: '#2B3CBF' },
+  'company-b': { name: 'Company B', primary: '#0F766E', hover: '#0B5F58' },
+}
+
+const features = [
+  'Projects, people and approvals in one place',
+  'Admin, Manager and Viewer roles',
+  'Your own web address for your team',
+]
+
+const roles = ['Admin', 'Manager', 'Viewer']
+const bars = [40, 62, 48, 100, 78] // dummy chart heights in %
 
 export default function App() {
+  // company-a.lvh.me -> "company-a"
   const company = window.location.hostname.split('.')[0]
-  const [email,setEmail] = useState('')
-  const [passWord,setPassword] = useState('')
+
+  // Hooks stay above any early return
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [error, setError] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  const tenant = tenants[company]
+  if (!tenant) {
+    return (
+      <main className="not-found">
+        <h1>Company not found</h1>
+        <p>Check the address and try again.</p>
+      </main>
+    )
+  }
+
+  const initial = tenant.name.slice(-1)
+  const canSubmit = email.trim() !== '' && password !== '' && !loading
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    setError('')
+    if (password.length < 6) {
+      setError('Password is too short. Enter at least 6 characters.')
+      return
+    }
+    setLoading(true)
+    // Pretend to call the server. Real sign-in comes later.
+    setTimeout(() => {
+      setLoading(false)
+      setError('Sign-in is not connected yet. Please try again later.')
+    }, 1000)
+  }
+
   return (
-   <div>
-  <h1>Sign in to {company}</h1>
-  <form>
-        <label htmlFor="email">Email</label>
-        <input 
-         id="email"
-         type="email"
-         value={email}
-         onChange={e => setEmail(e.target.value)}
-         />
-        <label htmlFor="password">Password</label>
-        <input 
-        id="password" 
-        type="password"
-        value={passWord}
-        onChange={e => setPassword(e.target.value)} 
-        />
-        <button type="button">Sign in</button>
-      </form>
-      <p>Typed email: {email}</p>
-    </div>
-);
+    <main
+      className="page"
+      style={{ '--primary': tenant.primary, '--primary-hover': tenant.hover }}
+    >
+      {/* Left: brand panel */}
+      <section className="brand">
+        <div className="brand-top">
+          <span className="mark">{initial}</span>
+          <span className="brand-name">{tenant.name}</span>
+        </div>
+
+        <div className="brand-body">
+          <p className="eyebrow">
+            <Sparkles size={16} aria-hidden="true" /> YOUR WORKSPACE IS READY
+          </p>
+          <h1>Welcome to <br/> {tenant.name} </h1>
+          <p className="lead">Your team's workspace on TenantOS.</p>
+
+          <ul className="features">
+            {features.map(text => (
+              <li key={text}>
+                <span className="tick"><Check size={12} aria-hidden="true" /></span>
+                {text}
+              </li>
+            ))}
+          </ul>
+
+          <code className="domain">
+            <Globe size={16} aria-hidden="true" /> {company}.tenantos.app
+          </code>
+
+          <div className="stats" aria-hidden="true">
+            <div className="glass">
+              <div className="avatars">
+                <span>A</span><span>K</span><span>M</span><span>+9</span>
+              </div>
+              <p><b>12</b> teammates online</p>
+            </div>
+
+            <div className="glass">
+              <small>THIS WEEK</small>
+              <div className="chart">
+                {bars.map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}
+              </div>
+              <p><b>148</b> tasks done</p>
+            </div>
+
+            <div className="glass">
+              <small>ROLES</small>
+              {roles.map(r => <span className="pill" key={r}>{r}</span>)}
+            </div>
+          </div>
+        </div>
+
+        <p className="secured">
+          <ShieldCheck size={16} aria-hidden="true" />
+          Secured by TenantOS
+        </p>
+      </section>
+
+      {/* Right: sign-in card */}
+      <section className="form-side">
+        <form className="card" onSubmit={handleSubmit} noValidate>
+          <span className="logo" aria-hidden="true">{initial}</span>
+          <h2>Sign in</h2>
+          <p className="sub">Use your work email to access {tenant.name}.</p>
+
+          {error && <p className="alert" role="alert">{error}</p>}
+
+          <label htmlFor="email">Email</label>
+           <input
+            id="email"
+            type="email"
+            placeholder="name@company.com"
+            autoComplete="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+          />
+
+          <label htmlFor="password">Password</label>
+          <div className="password-row">
+            <input
+              id="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              className="eye"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          </div>
+
+          <button className="primary" disabled={!canSubmit}>
+            {loading ? 'Signing in…' : 'Sign in to workspace'}
+          </button>
+        </form>
+      </section>
+    </main>
+  )
 }
