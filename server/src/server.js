@@ -1,4 +1,4 @@
-import dns from "node:dns";
+﻿import dns from "node:dns";
 dns.setServers(["8.8.8.8", "1.1.1.1"]);
 import "dotenv/config";
 import express from "express";
@@ -6,6 +6,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { connectMasterDb } from "./config/masterDb.js";
 import { tenantResolver } from "./middleware/tenantResolver.js";
+import rolesRouter from "./routes/roles.js";
 
 const app = express();
 app.use(helmet());
@@ -27,6 +28,8 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
     },
   });
 });
+
+app.use("/api/roles", tenantResolver, rolesRouter);
 
 const PORT = process.env.PORT || 5000;
 connectMasterDb()
