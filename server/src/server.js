@@ -6,6 +6,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { connectMasterDb } from "./config/masterDb.js";
 import { tenantResolver } from "./middleware/tenantResolver.js";
+import invitesRouter from "./routes/invites.js";
 import rolesRouter from "./routes/roles.js";
 
 const app = express();
@@ -29,6 +30,7 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
   });
 });
 
+app.use("/api/invites", tenantResolver, invitesRouter);
 app.use("/api/roles", tenantResolver, rolesRouter);
 
 const PORT = process.env.PORT || 5000;
