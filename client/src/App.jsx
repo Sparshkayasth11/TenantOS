@@ -1,12 +1,9 @@
 import { useState } from 'react'
 import { Sparkles, Check, Globe, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 import './App.css'
+import { useTheme } from './theme/ThemeContext'
 
-// Dummy company data. In Week 2 this will come from the backend API.
-const tenants = {
-  'company-a': { name: 'Company A', primary: '#3347D5', hover: '#2B3CBF' },
-  'company-b': { name: 'Company B', primary: '#0F766E', hover: '#0B5F58' },
-}
+
 
 const features = [
   'Projects, people and approvals in one place',
@@ -18,8 +15,8 @@ const roles = ['Admin', 'Manager', 'Viewer']
 const bars = [40, 62, 48, 100, 78] // dummy chart heights in %
 
 export default function App() {
-  // company-a.lvh.me -> "company-a"
-  const company = window.location.hostname.split('.')[0]
+  // company data come from ThemeContext
+ const {company, tenant, status} = useTheme()
 
   // Hooks stay above any early return
   const [email, setEmail] = useState('')
@@ -28,17 +25,30 @@ export default function App() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
 
-  const tenant = tenants[company]
-  if (!tenant) {
-    return (
-      <main className="not-found">
-        <h1>Company not found</h1>
-        <p>Check the address and try again.</p>
-      </main>
-    )
-  }
 
-  const initial = tenant.name.slice(-1)
+ if (status === 'loading') {
+  return <main className="not-found"><p>Loading…</p></main>
+}
+
+if (status === 'error') {
+  return (
+    <main className="not-found">
+      <h1>Can't reach the server</h1>
+      <p>Check that the backend is running.</p>
+    </main>
+  )
+}
+
+if (status === 'notfound' || !tenant) {
+  return (
+    <main className="not-found">
+      <h1>Company not found</h1>
+      <p>Check the address and try again.</p>
+    </main>
+  )
+}
+
+  const initial = tenant.name[0]
   const canSubmit = email.trim() !== '' && password !== '' && !loading
 
   function handleSubmit(e) {
@@ -59,8 +69,8 @@ export default function App() {
   return (
     <main
       className="page"
-      style={{ '--primary': tenant.primary, '--primary-hover': tenant.hover }}
-    >
+      >
+
       {/* Left: brand panel */}
       <section className="brand">
         <div className="brand-top">
