@@ -385,7 +385,7 @@ body {
 }
 
 .primary:hover:enabled {
-  background: var(--primary-hover);
+  background: color-mix(in srgb, var(--primary) 85%, black);
 }
 
 .primary:disabled {
