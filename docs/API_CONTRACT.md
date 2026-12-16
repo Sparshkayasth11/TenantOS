@@ -12,3 +12,26 @@ Mounted behind `tenantResolver` and protected by `checkPermission(action, resour
 | `GET` | `/api/roles` | `read` on `roles` | Lists roles scoped to active `tenantId` (`400` if tenant context missing). |
 | `POST` | `/api/roles` | `create` on `roles` | Creates a tenant-scoped role (`400` if `tenantId` or `name` missing). |
 | `DELETE` | `/api/roles/:id` | `delete` on `roles` | Deletes role by `_id` within active `tenantId` (`404` if not found). |
+
+---
+
+## Billing & Plan Endpoints (`/api/billing`)
+
+All billing routes require `tenantResolver` and enforce role-based access via `checkPermission`.
+
+### 1. `GET /api/billing/plan`
+- **Permission:** `read` on `billing` (`checkPermission("read", "billing")`)
+- **Description:** Returns the active subscription plan (`free`, `pro`, `enterprise`) for the resolved tenant.
+
+### 2. `POST /api/billing/upgrade`
+- **Permission:** `manage` on `billing` (`checkPermission("manage", "billing")`)
+- **Body:** `{ "plan": "free" | "pro" | "enterprise" }`
+- **Description:** Upgrades or updates the tenant's workspace subscription plan.
+
+## Plan Feature Matrix (`planGuard.js`)
+
+| Plan | Allowed Features | Restricted Response |
+| :--- | :--- | :--- |
+| `free` | `invites:read`, `roles:read` | `402 Payment Required` when feature is missing |
+| `pro` | `invites:read`, `invites:create`, `roles:read`, `roles:create`, `billing:read` | `402 Payment Required` when feature is missing |
+| `enterprise` | `*` (all features) | None |
