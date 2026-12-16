@@ -8,6 +8,7 @@ import { connectMasterDb } from "./config/masterDb.js";
 import { tenantResolver } from "./middleware/tenantResolver.js";
 import invitesRouter from "./routes/invites.js";
 import rolesRouter from "./routes/roles.js";
+import billingRouter from "./routes/billing.js";
 
 const app = express();
 app.use(helmet());
@@ -32,6 +33,7 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
 
 app.use("/api/invites", tenantResolver, invitesRouter);
 app.use("/api/roles", tenantResolver, rolesRouter);
+app.use("/api/billing", tenantResolver, billingRouter);
 
 const PORT = process.env.PORT || 5000;
 connectMasterDb()
