@@ -43,7 +43,12 @@ if (status === 'notfound' || !tenant) {
   return (
     <main className="not-found">
       <h1>Company not found</h1>
-      <p>Check the address and try again.</p>
+      <p>Check the address and try again, or open a demo workspace:</p>
+      <div style={{ display: 'flex', gap: '12px', marginTop: '16px', justifyContent: 'center' }}>
+        <a href="http://alpha.lvh.me:5173" style={{ color: '#1D4ED8', fontWeight: 600 }}>Alpha Corp</a>
+        <span>·</span>
+        <a href="http://beta.lvh.me:5173" style={{ color: '#0F766E', fontWeight: 600 }}>Beta Labs</a>
+      </div>
     </main>
   )
 }
