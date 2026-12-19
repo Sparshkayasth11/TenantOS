@@ -1,0 +1,776 @@
+/* Invite page. Every class starts with "iv-" so it cannot clash with App.css. */
+
+.iv-shell {
+  --iv-bg: #f4f5f9;
+  --iv-border: #e5e7ee;
+  --iv-text: #0f172a;
+  --iv-muted: #667085;
+  --iv-tint: color-mix(in srgb, var(--primary) 10%, white);
+
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  font-size: 14px;
+  min-height: 100vh;
+  background: var(--iv-bg);
+  color: var(--iv-text);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+}
+
+.iv-shell h1,
+.iv-shell h2 {
+  font-family: 'Red Hat Display', system-ui, sans-serif;
+  margin: 0;
+}
+
+.iv-shell button {
+  font: inherit;
+}
+
+/* ---------- Sidebar ---------- */
+.iv-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  background: #fff;
+  border-right: 1px solid var(--iv-border);
+}
+
+.iv-workspace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 2px 4px 14px;
+}
+
+.iv-logo {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.25rem;
+  object-fit: contain;
+}
+
+img.iv-logo {
+  background: #fff;
+  border: 1px solid var(--iv-border);
+}
+
+.iv-workspace-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.iv-workspace-text strong {
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iv-workspace-text span {
+  font-size: 0.8rem;
+  color: var(--iv-muted);
+}
+
+.iv-nav-label {
+  margin: 18px 0 10px 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--iv-muted);
+}
+
+.iv-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.iv-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: #475467;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.iv-nav-item span {
+  flex: 1;
+}
+
+.iv-nav-item em {
+  font-style: normal;
+  font-size: 0.7rem;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #f2f4f7;
+  color: var(--iv-muted);
+}
+
+.iv-nav-item:hover:enabled {
+  background: #f8f9fc;
+}
+
+.iv-nav-item:disabled {
+  cursor: default;
+  opacity: 0.85;
+}
+
+.iv-nav-item.active {
+  background: var(--iv-tint);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.iv-sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.iv-promo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border-radius: 16px;
+  background: #f5f6fa;
+}
+
+.iv-promo > svg {
+  color: var(--primary);
+  margin-bottom: 14px;
+}
+
+.iv-promo p {
+  margin: 0;
+  color: var(--iv-muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.iv-domain {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-family: 'Red Hat Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: #475467;
+  overflow-wrap: anywhere;
+}
+
+.iv-back {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  color: #475467;
+  text-decoration: none;
+}
+
+.iv-back span {
+  flex: 1;
+}
+
+.iv-back:hover {
+  background: #f8f9fc;
+}
+
+/* ---------- Top bar ---------- */
+.iv-main {
+  min-width: 0;
+}
+
+.iv-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 68px;
+  padding: 0 32px;
+  background: #fff;
+  border-bottom: 1px solid var(--iv-border);
+}
+
+.iv-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--iv-muted);
+}
+
+.iv-crumbs strong {
+  color: var(--iv-text);
+  font-weight: 500;
+}
+
+.iv-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.iv-pill {
+  padding: 8px 16px;
+  border: 1px solid var(--iv-border);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  color: #475467;
+}
+
+.iv-avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #f2f4f7;
+  border: 1px solid var(--iv-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.iv-user-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+}
+
+.iv-user-text span {
+  color: var(--iv-muted);
+  font-size: 0.8rem;
+}
+
+/* ---------- Content ---------- */
+.iv-content {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 32px 40px;
+}
+
+.iv-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.iv-eyebrow {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.iv-heading h1 {
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.iv-sub {
+  margin: 8px 0 0;
+  font-size: 0.98rem;
+  color: #475467;
+}
+
+.iv-acting {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 200px;
+  font-size: 0.85rem;
+  color: var(--iv-muted);
+}
+
+.iv-acting strong {
+  color: var(--iv-text);
+  font-weight: 600;
+}
+
+/* ---------- Cards ---------- */
+.iv-card {
+  margin-bottom: 20px;
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #eef0f5;
+  border-radius: 22px;
+  box-shadow: 0 10px 40px rgba(16, 24, 40, 0.05);
+}
+
+.iv-card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.iv-card-head h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.iv-card-head p {
+  margin: 4px 0 0;
+  color: #475467;
+}
+
+.iv-count {
+  color: var(--iv-muted);
+  font-weight: 400;
+}
+
+.iv-tile {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--iv-tint);
+  color: var(--primary);
+}
+
+.iv-tile.mail {
+  width: 40px;
+  height: 40px;
+  background: #f5f6fa;
+  border: 1px solid var(--iv-border);
+  color: #344054;
+}
+
+.iv-eyebrow-right {
+  margin-left: auto;
+  align-self: flex-start;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--iv-muted);
+}
+
+/* ---------- Form ---------- */
+.iv-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.iv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.iv-form > *,
+.iv-input,
+.iv-select {
+  min-width: 0;
+}
+
+.iv-field > span {
+  font-weight: 600;
+}
+
+.iv-input,
+.iv-select {
+  position: relative;
+}
+
+.iv-input > svg {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #475467;
+  pointer-events: none;
+}
+
+.iv-select > svg {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #475467;
+  pointer-events: none;
+}
+
+.iv-shell input,
+.iv-shell select {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 0 18px;
+  border: 1px solid var(--iv-border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--iv-text);
+  font: inherit;
+  appearance: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.iv-input input {
+  padding-left: 52px;
+}
+
+.iv-select select {
+  padding-right: 44px;
+  cursor: pointer;
+}
+
+.iv-acting select {
+  height: 46px;
+}
+
+.iv-shell input::placeholder {
+  color: #98a2b3;
+}
+
+.iv-shell input:focus,
+.iv-shell select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.iv-shell input:disabled,
+.iv-shell select:disabled {
+  background: #f9fafb;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.iv-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 30%, transparent);
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+.iv-send:hover:enabled {
+  background: color-mix(in srgb, var(--primary) 85%, black);
+  transform: translateY(-2px);
+}
+
+.iv-send:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.iv-note {
+  margin: 18px 0 0;
+  color: var(--iv-muted);
+  font-size: 0.9rem;
+}
+
+.iv-msg {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.iv-msg.error {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.iv-msg.ok {
+  background: #ecfdf3;
+  color: #027a48;
+}
+
+.iv-foot-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 0;
+  color: #475467;
+  font-size: 0.92rem;
+}
+
+/* ---------- Invite list ---------- */
+.iv-list-card {
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+.iv-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--iv-border);
+}
+
+.iv-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--iv-border);
+}
+
+.iv-list li:last-child {
+  border-bottom: 0;
+}
+
+.iv-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.iv-row-main strong {
+  font-size: 0.98rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.iv-expires {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.iv-role-badge {
+  padding: 7px 16px;
+  border-radius: 10px;
+  background: var(--iv-tint);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, white);
+  color: var(--primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.iv-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 112px;
+  justify-content: center;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: #f2f4f7;
+  color: #475467;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.iv-status.pending {
+  background: #fef6e7;
+  color: #93370d;
+}
+
+.iv-status.accepted {
+  background: #ecfdf3;
+  color: #067647;
+}
+
+.iv-status.expired,
+.iv-status.revoked {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.iv-card-foot {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 -24px;
+  padding: 14px 24px;
+  border-top: 1px solid var(--iv-border);
+  background: #fcfcfd;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+/* ---------- Empty and loading ---------- */
+.iv-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 32px 0;
+  border-top: 1px solid var(--iv-border);
+  text-align: center;
+  color: var(--iv-muted);
+}
+
+.iv-empty strong {
+  color: var(--iv-text);
+}
+
+.iv-empty p {
+  margin: 0;
+}
+
+.iv-skeleton .sk {
+  background: #eef0f5;
+  border: 0;
+}
+
+.sk-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.sk-lines span {
+  height: 14px;
+  width: 40%;
+  border-radius: 8px;
+  background: #eef0f5;
+}
+
+.sk-lines span:last-child {
+  width: 22%;
+}
+
+.iv-skeleton {
+  animation: iv-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes iv-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.iv-demo-note {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0;
+  color: var(--iv-muted);
+  font-size: 0.82rem;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) {
+  .iv-form {
+    grid-template-columns: minmax(0, 1fr) 200px;
+  }
+  .iv-send {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 900px) {
+  .iv-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iv-sidebar {
+    position: static;
+    height: auto;
+    min-width: 0;
+    padding: 14px 16px;
+  }
+  .iv-workspace {
+    padding-bottom: 10px;
+  }
+  .iv-workspace > svg,
+  .iv-nav-label,
+  .iv-promo {
+    display: none;
+  }
+  .iv-nav {
+    flex-direction: row;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .iv-nav-item {
+    width: auto;
+    white-space: nowrap;
+    padding: 10px 14px;
+  }
+  .iv-sidebar-bottom {
+    margin-top: 6px;
+  }
+  .iv-topbar {
+    height: auto;
+    padding: 16px 20px;
+    flex-wrap: wrap;
+  }
+  .iv-user-text {
+    display: none;
+  }
+  .iv-content {
+    padding: 32px 16px 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .iv-card {
+    padding: 22px;
+    border-radius: 24px;
+  }
+  .iv-card-foot {
+    margin: 0 -22px;
+    padding: 16px 22px;
+  }
+  .iv-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .iv-eyebrow-right,
+  .iv-pill {
+    display: none;
+  }
+  .iv-list li {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .iv-row-main {
+    flex-basis: calc(100% - 72px);
+  }
+  .iv-demo-note {
+    justify-content: flex-start;
+  }
+}

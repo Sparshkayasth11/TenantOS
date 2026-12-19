@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Sparkles, Check, Globe, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 import './App.css'
 import { useTheme } from './theme/ThemeContext'
+import Invites from './pages/Invites'
 
 
 
@@ -52,7 +53,7 @@ if (status === 'notfound' || !tenant) {
     </main>
   )
 }
-
+  if (window.location.pathname === '/invites') return <Invites />
   const initial = tenant.name[0]
   const canSubmit = email.trim() !== '' && password !== '' && !loading
 
