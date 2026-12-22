@@ -1,30 +1,74 @@
-import { createContext,useContext,useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from 'react'
 
-const tenants = {
-alpha: { name: 'Alpha Corps', subdomain: 'alpha', branding: {primaryColor: '#1D4ED8', logoUrl: '' }},
-beta: { name: 'Beta Labs', subdomain: 'beta', branding: {primaryColor: '#0F766E', logoUrl: '' }},
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000'
+const ThemeContext = createContext(null)
+
+function getSubdomain() {
+  const host = window.location.hostname.toLowerCase()
+  const parts = host.split('.')
+  if (parts.length >= 3 && parts[0] !== 'www') {
+    return parts[0]
+  }
+  return null
 }
 
-const ThemeContext = createContext(null);
-
-export function ThemeProvider({children}){
-  const company = window.location.hostname.split('.')[0]
-  const tenant = tenants[company] || null
-  const status = tenants ? 'found' : 'notfound'
+export function ThemeProvider({ children }) {
+  const company = getSubdomain()
+  const [tenant, setTenant] = useState(null)
+  const [status, setStatus] = useState(company ? 'loading' : 'notfound')
 
   useEffect(() => {
-    if(tenant ) {
-      document.documentElement.style.setProperty('--primary',tenant.branding.primaryColor)
+    if (!company) return
+
+    let cancelled = false
+    setStatus('loading')
+
+    fetch(`${API_URL}/api/tenant/config`, {
+      headers: { 'x-tenant-id': company },
+    })
+      .then(async (res) => {
+        if (res.status === 404 || res.status === 400) {
+          return { notFound: true }
+        }
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`)
+        }
+        return res.json()
+      })
+      .then((payload) => {
+        if (cancelled) return
+        if (payload?.notFound || !payload?.data) {
+          setTenant(null)
+          setStatus('notfound')
+          return
+        }
+        setTenant(payload.data)
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (cancelled) return
+        setTenant(null)
+        setStatus('error')
+      })
+
+    return () => {
+      cancelled = true
     }
-  },[tenant])
+  }, [company])
+
+  useEffect(() => {
+    if (tenant?.branding?.primaryColor) {
+      document.documentElement.style.setProperty('--primary', tenant.branding.primaryColor)
+    }
+  }, [tenant])
 
   return (
-    <ThemeContext.Provider value={{company,tenant,status}}>
+    <ThemeContext.Provider value={{ company, tenant, status }}>
       {children}
     </ThemeContext.Provider>
   )
 }
 
-export function useTheme(){
+export function useTheme() {
   return useContext(ThemeContext)
 }
