@@ -1,33 +1,39 @@
 import jwt from "jsonwebtoken";
 import { getTenantDb } from "../config/tenantDb.js";
+import { getAuditLogModel } from "../models/AuditLog.js";
 
-export const requireTenantAuth = (req, res, next) => {
+export async function requireTenantAuth(req, res, next) {
   const authHeader = req.headers.authorization || "";
-  if (!authHeader.startsWith("Bearer ")) {
-    return res.status(401).json({
-      success: false,
-      error: "Authorization Bearer token is required",
-    });
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+
+  if (!token) {
+    return res.status(401).json({ success: false, error: "Authorization token required" });
   }
 
   try {
-    const token = authHeader.slice(7);
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const dbName = req.tenant.dbName || `tenantos_${req.tenant.subdomain.replaceAll("-", "_")}`;
+    const tenantDb = getTenantDb(dbName);
 
     if (String(decoded.tenantId) !== String(req.tenant._id)) {
-      return res.status(403).json({
-        success: false,
-        error: "Cross-tenant access denied",
-      });
+      try {
+        const AuditLog = getAuditLogModel(tenantDb);
+        await AuditLog.create({
+          action: "CROSS_TENANT_BLOCKED",
+          actorEmail: decoded.email || "unknown",
+          target: req.originalUrl,
+          status: "denied",
+          metadata: { tokenTenantId: decoded.tenantId, targetTenant: req.tenant.subdomain },
+        });
+      } catch {}
+
+      return res.status(403).json({ success: false, error: "Cross-tenant access denied" });
     }
 
     req.user = decoded;
-    req.tenantDb = getTenantDb(req.tenant.dbName);
-    next();
+    req.tenantDb = tenantDb;
+    return next();
   } catch {
-    return res.status(401).json({
-      success: false,
-      error: "Invalid or expired token",
-    });
+    return res.status(401).json({ success: false, error: "Invalid or expired token" });
   }
-};
+}
