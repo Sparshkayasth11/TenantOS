@@ -3,6 +3,7 @@ import { Mail, Send, Users, ShieldCheck, Clock, CheckCircle2, XCircle, Ban, Chev
 import { useTheme } from '../theme/ThemeContext'
 import { api, errorMessage } from '../api'
 import AppShell from '../components/AppShell'
+import { useRole } from '../context/RoleContext'
 import './Invites.css'
 
 // These match the backend enum in User.js and WorkspaceInvite.js
@@ -26,9 +27,8 @@ function formatDate(value) {
 export default function Invites() {
   const { company, tenant } = useTheme()
 
-  // DEV ONLY: pretend to be this role so we can see RBAC working.
-  // Remove when real login gives us the role.
-  const [actingRole, setActingRole] = useState('Admin')
+  // DEV ONLY role, picked in the top bar. Real login will replace it.
+  const { role: actingRole } = useRole()
 
   const [invites, setInvites] = useState([])
   const [email, setEmail] = useState('')
@@ -41,13 +41,14 @@ export default function Invites() {
   // Load the list when the page opens, and again if company or role changes.
   useEffect(() => {
     let ignore = false // stops an old request from overwriting a newer one
-    setLoading(true)
-    setError('')
 
     api(company, actingRole)
       .get('/api/invites')
       .then((res) => {
-        if (!ignore) setInvites(res.data.invites)
+        if (!ignore) {
+          setInvites(res.data.invites)
+          setError('')
+        }
       })
       .catch((err) => {
         if (!ignore) setError(errorMessage(err))
@@ -95,7 +96,7 @@ export default function Invites() {
   }
 
   return (
-    <AppShell active="invites" crumb="Invite people" role={actingRole}>
+    <AppShell active="invites" crumb="Invite people">
       <main className="iv-content">
         <div className="iv-heading">
           <div>
@@ -104,21 +105,6 @@ export default function Invites() {
             <p className="iv-sub">Invite teammates and choose what they can do.</p>
           </div>
 
-          <label className="iv-acting">
-            <span>
-              <strong>Acting as</strong> (dev only)
-            </span>
-            <div className="iv-select">
-              <select value={actingRole} onChange={(e) => setActingRole(e.target.value)}>
-                {ROLES.map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={16} aria-hidden="true" />
-            </div>
-          </label>
         </div>
 
         {/* ----- New invite ----- */}
@@ -257,7 +243,7 @@ export default function Invites() {
 
         <p className="iv-demo-note">
           <ShieldCheck size={14} aria-hidden="true" />
-          Role switching is for this demo only, not real access control.
+          The role switcher in the top bar is for this demo only, not real access control.
         </p>
       </main>
     </AppShell>

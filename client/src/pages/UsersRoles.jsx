@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   UserPlus,
   Users,
@@ -12,25 +12,11 @@ import {
   Trash2,
   Check,
 } from 'lucide-react'
-
 import AppShell from '../components/AppShell'
+import { listUsers } from '../data/sampleData'
 import './UsersRoles.css'
 
 const ROLES = ['Admin', 'Manager', 'Viewer']
-
-// SAMPLE DATA ONLY. The backend has no "list users" route yet.
-// When Sparsh adds one, replace this array with an axios call
-// (same pattern as Invites.jsx) and keep the rest of the page.
-const SAMPLE_USERS = [
-  { id: 1, name: 'Alex Morgan', email: 'alex@example.com', role: 'Admin', status: 'active', added: '2026-12-02', you: true },
-  { id: 2, name: 'Kate Wilson', email: 'kate@example.com', role: 'Admin', status: 'active', added: '2026-12-03' },
-  { id: 3, name: 'Marcus Chen', email: 'marcus@example.com', role: 'Manager', status: 'active', added: '2026-12-05' },
-  { id: 4, name: 'Sophia Lee', email: 'sophia@example.com', role: 'Manager', status: 'active', added: '2026-12-07' },
-  { id: 5, name: 'James Carter', email: 'james@example.com', role: 'Viewer', status: 'active', added: '2026-12-08' },
-  { id: 6, name: 'Olivia Parker', email: 'olivia@example.com', role: 'Viewer', status: 'active', added: '2026-12-10' },
-  { id: 7, name: 'Daniel Kim', email: 'daniel@example.com', role: 'Manager', status: 'pending', added: '2026-12-18' },
-  { id: 8, name: 'Emma Davis', email: 'emma@example.com', role: 'Viewer', status: 'pending', added: '2026-12-19' },
-]
 
 // What each role can open. Planned access, not enforced anywhere yet.
 const ROLE_CARDS = [
@@ -74,10 +60,25 @@ function formatDate(iso) {
 }
 
 export default function UsersRoles() {
-  const [users, setUsers] = useState(SAMPLE_USERS)
+  const [users, setUsers] = useState([])
+  const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
   const [roleFilter, setRoleFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+
+  // Sample data for now. See data/sampleData.js for the one place to swap in the API.
+  useEffect(() => {
+    let ignore = false
+    listUsers().then((data) => {
+      if (!ignore) {
+        setUsers(data)
+        setLoading(false)
+      }
+    })
+    return () => {
+      ignore = true
+    }
+  }, [])
 
   const total = users.length
   const active = users.filter((u) => u.status === 'active').length
@@ -110,7 +111,7 @@ export default function UsersRoles() {
   ]
 
   return (
-    <AppShell active="users" crumb="Users and Roles" role="Admin">
+    <AppShell active="users" crumb="Users and Roles">
       <main className="iv-content">
         <div className="iv-heading ur-heading">
           <div>
@@ -199,7 +200,9 @@ export default function UsersRoles() {
             <span />
           </div>
 
-          {visible.length === 0 ? (
+          {loading ? (
+            <p className="ur-empty">Loading…</p>
+          ) : visible.length === 0 ? (
             <p className="ur-empty">No teammates match your search.</p>
           ) : (
             <ul className="ur-list">
@@ -263,7 +266,10 @@ export default function UsersRoles() {
             <h2>A role for everyone</h2>
             <p>Clear permissions. Confident collaboration.</p>
           </div>
-          <span>{ROLE_CARDS.length} workspace roles</span>
+          <div className="ur-roles-side">
+            <span>{ROLE_CARDS.length} workspace roles</span>
+            <a href="/roles">Manage role permissions</a>
+          </div>
         </div>
 
         <div className="ur-roles">

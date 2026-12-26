@@ -1,0 +1,133 @@
+/* Feature flags page only. Shared parts live in components/AppShell.css */
+
+.ff-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.ff-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 24px;
+}
+
+.ff-head h2 {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.ff-head span {
+  color: var(--iv-muted);
+  font-size: 0.85rem;
+}
+
+.ff-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ff-list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--iv-border);
+}
+
+.ff-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ff-text span {
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.ff-state {
+  width: 28px;
+  text-align: right;
+  color: var(--iv-muted);
+  font-size: 0.8rem;
+}
+
+.ff-state.on {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.ff-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #d0d5dd;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ff-switch span {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.3);
+  transition: transform 0.15s;
+}
+
+.ff-switch[aria-checked='true'] {
+  background: var(--primary);
+}
+
+.ff-switch[aria-checked='true'] span {
+  transform: translateX(20px);
+}
+
+.ff-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.ff-empty {
+  margin: 0;
+  padding: 32px 24px;
+  border-top: 1px solid var(--iv-border);
+  text-align: center;
+  color: var(--iv-muted);
+}
+
+.ff-foot {
+  padding: 14px 24px;
+  border-top: 1px solid var(--iv-border);
+  color: var(--iv-muted);
+  font-size: 0.8rem;
+}
+
+.ff-note {
+  justify-content: flex-start;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .ff-head,
+  .ff-list li,
+  .ff-foot {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .ff-state {
+    display: none;
+  }
+}

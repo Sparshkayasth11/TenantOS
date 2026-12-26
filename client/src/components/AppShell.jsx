@@ -2,36 +2,47 @@ import {
   LayoutDashboard,
   BarChart3,
   Users,
+  KeyRound,
   Mail,
+  Flag,
   Palette,
   ShieldCheck,
   Globe,
   LogOut,
   ArrowUpRight,
   ChevronDown,
+  Lock,
 } from 'lucide-react'
-
 import { useTheme } from '../theme/ThemeContext'
+import { useRole, ROLES } from '../context/RoleContext'
 import './AppShell.css'
 
 // Sidebar items. "soon" items are not built yet.
+// "key" is also the feature name RoleContext uses to decide who can see it.
 const NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, soon: true },
   { key: 'reports', label: 'Reports', icon: BarChart3, soon: true },
   { key: 'users', label: 'Users and Roles', icon: Users, href: '/users' },
+  { key: 'roles', label: 'Role permissions', icon: KeyRound, href: '/roles' },
   { key: 'invites', label: 'Invite people', icon: Mail, href: '/invites' },
+  { key: 'flags', label: 'Feature flags', icon: Flag, href: '/flags' },
   { key: 'brand', label: 'Brand Settings', icon: Palette, soon: true },
 ]
 
 // The sidebar and top bar shared by every page inside a workspace.
-//   active : which nav item is highlighted ('users' or 'invites')
+//   active : which nav item is highlighted (same as the feature key)
 //   crumb  : text after "Workspace /" in the top bar
-//   role   : the role shown under the user name (dev only until login exists)
-export default function AppShell({ active, crumb, role = 'Admin', children }) {
+// The page is shown only if the current dev role may open it.
+export default function AppShell({ active, crumb, children }) {
   const { company, tenant } = useTheme()
+  const { role, setRole, can } = useRole()
 
   const logoUrl = tenant?.branding?.logoUrl
   const initial = tenant?.name?.[0] || '?'
+
+  const visibleNav = NAV.filter((item) => can(item.key))
+  const firstOpenPage = visibleNav.find((item) => item.href)
+  const allowed = !active || can(active)
 
   return (
     <div className="iv-shell">
@@ -51,7 +62,7 @@ export default function AppShell({ active, crumb, role = 'Admin', children }) {
 
         <p className="iv-nav-label">Workspace</p>
         <nav className="iv-nav">
-          {NAV.map(({ key, label, icon: Icon, soon, href }) =>
+          {visibleNav.map(({ key, label, icon: Icon, soon, href }) =>
             soon ? (
               <button key={key} type="button" className="iv-nav-item" disabled>
                 <Icon size={20} aria-hidden="true" />
@@ -100,6 +111,21 @@ export default function AppShell({ active, crumb, role = 'Admin', children }) {
           </nav>
 
           <div className="iv-user">
+            {/* DEV ONLY: pick a role to see how the UI changes. Real login replaces this. */}
+            <label className="iv-devrole">
+              <span>Acting as (dev only)</span>
+              <div className="iv-select">
+                <select value={role} onChange={(e) => setRole(e.target.value)}>
+                  {ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={14} aria-hidden="true" />
+              </div>
+            </label>
+
             <span className="iv-pill">Demo workspace</span>
             <span className="iv-avatar">DU</span>
             <div className="iv-user-text">
@@ -109,7 +135,27 @@ export default function AppShell({ active, crumb, role = 'Admin', children }) {
           </div>
         </header>
 
-        {children}
+        {allowed ? (
+          children
+        ) : (
+          <main className="iv-content">
+            <div className="iv-noaccess">
+              <span className="iv-tile">
+                <Lock size={24} aria-hidden="true" />
+              </span>
+              <h1>You don&apos;t have access to this page</h1>
+              <p>
+                The {role} role cannot open it. Change the role at the top of the page to see
+                what other roles can do.
+              </p>
+              {firstOpenPage && (
+                <a className="iv-noaccess-link" href={firstOpenPage.href}>
+                  Go to {firstOpenPage.label}
+                </a>
+              )}
+            </div>
+          </main>
+        )}
       </div>
     </div>
   )

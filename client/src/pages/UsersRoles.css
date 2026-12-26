@@ -459,3 +459,22 @@
     gap: 6px;
   }
 }
+
+.ur-roles-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  color: var(--iv-muted);
+  font-size: 0.85rem;
+}
+
+.ur-roles-side a {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.ur-roles-side a:hover {
+  text-decoration: underline;
+}
