@@ -4,6 +4,8 @@ import './App.css'
 import { useTheme } from './theme/ThemeContext'
 import Invites from './pages/Invites'
 import UsersRoles from './pages/UsersRoles'
+import Roles from './pages/Roles'
+import FeatureFlags from './pages/FeatureFlags'
 
 
 
@@ -56,6 +58,8 @@ if (status === 'notfound' || !tenant) {
 }
   if (window.location.pathname === '/invites') return <Invites />
   if (window.location.pathname === '/users') return <UsersRoles />
+  if (window.location.pathname === '/roles') return <Roles />
+  if (window.location.pathname === '/flags') return <FeatureFlags />
   const initial = tenant.name[0]
   const canSubmit = email.trim() !== '' && password !== '' && !loading
 
