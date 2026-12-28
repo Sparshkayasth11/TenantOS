@@ -1,23 +1,10 @@
 import express from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
 import { getTenantDb } from "../config/tenantDb.js";
+import { getTenantUserModel } from "../models/TenantUser.js";
 
 const router = express.Router();
-
-const tenantUserSchema = new mongoose.Schema(
-  {
-    name: { type: String, required: true, trim: true },
-    email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    passwordHash: { type: String, required: true },
-    role: { type: String, enum: ["Admin", "Manager", "Viewer"], default: "Admin" },
-  },
-  { timestamps: true }
-);
-
-const getUserModel = (tenantDb) =>
-  tenantDb.models.TenantUser || tenantDb.model("TenantUser", tenantUserSchema);
 
 const signToken = (user, tenant) =>
   jwt.sign(
@@ -39,7 +26,7 @@ router.post("/register", async (req, res, next) => {
       return res.status(400).json({ success: false, error: "Name, email, and password are required" });
     }
 
-    const User = getUserModel(getTenantDb(req.tenant.dbName));
+    const User = getTenantUserModel(getTenantDb(req.tenant.dbName));
     const existing = await User.findOne({ email: email.toLowerCase() }).lean();
     if (existing) {
       return res.status(409).json({ success: false, error: "Email already registered in this workspace" });
@@ -65,7 +52,7 @@ router.post("/login", async (req, res, next) => {
       return res.status(400).json({ success: false, error: "Email and password are required" });
     }
 
-    const User = getUserModel(getTenantDb(req.tenant.dbName));
+    const User = getTenantUserModel(getTenantDb(req.tenant.dbName));
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
       return res.status(401).json({ success: false, error: "Invalid email or password" });
