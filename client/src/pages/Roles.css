@@ -1,0 +1,151 @@
+/* Role permissions page only. Shared parts live in components/AppShell.css */
+
+.rl-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.iv-shell .iv-field > span {
+  font-weight: 600;
+}
+
+.rl-matrix {
+  overflow-x: auto;
+  margin-bottom: 20px;
+  border: 1px solid var(--iv-border);
+  border-radius: 14px;
+}
+
+.rl-matrix table {
+  width: 100%;
+  min-width: 480px;
+  border-collapse: collapse;
+}
+
+.rl-matrix th,
+.rl-matrix td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--iv-border);
+  text-align: center;
+}
+
+.rl-matrix thead th {
+  background: #fafbfc;
+  color: #475467;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.rl-matrix tbody th {
+  text-align: left;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.rl-matrix tbody tr:last-child th,
+.rl-matrix tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* tick boxes must not use the big text-field style */
+.iv-shell .rl-matrix input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  appearance: auto;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.rl-submit {
+  padding: 0 24px;
+}
+
+.rl-empty {
+  margin: 0;
+  padding: 24px 0;
+  text-align: center;
+  color: var(--iv-muted);
+}
+
+.rl-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rl-list li {
+  padding: 16px 0;
+  border-top: 1px solid var(--iv-border);
+}
+
+.rl-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rl-top strong {
+  font-size: 1.02rem;
+}
+
+.rl-top p {
+  margin: 4px 0 0;
+  color: #475467;
+  font-size: 0.9rem;
+}
+
+.rl-system {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f2f4f7;
+  color: var(--iv-muted);
+  font-size: 0.7rem;
+}
+
+.rl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.rl-tag {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--iv-tint);
+  color: var(--primary);
+  font-size: 0.78rem;
+}
+
+.rl-delete {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+}
+
+.rl-delete:hover {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.rl-note {
+  justify-content: flex-start;
+}
+
+@media (max-width: 640px) {
+  .rl-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
