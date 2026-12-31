@@ -1,8 +1,9 @@
 import { createContext, useContext, useState } from 'react'
+import { useAuth } from './AuthContext'
 
 export const ROLES = ['Admin', 'Manager', 'Viewer']
 
-
+// Which roles may open which page. This is a PROPOSAL, to be confirmed with Sparsh.
 // It only hides links and pages. The server must enforce real permissions.
 const ACCESS = {
   dashboard: ['Admin', 'Manager', 'Viewer'],
@@ -14,7 +15,7 @@ const ACCESS = {
   brand: ['Admin'],
 }
 
-// Pages are full page loads (plain links)
+// Pages are full page loads (plain links), so remember the dev role for this tab.
 const KEY = 'tenantos.devRole'
 
 function readStoredRole() {
@@ -28,12 +29,16 @@ function readStoredRole() {
 
 const RoleContext = createContext(null)
 
-// DEV ONLY until /api/auth/login exists. Later the role comes from the login token.
+// When someone is signed in, the role comes from their login.
+// The dev role is used only when nobody is signed in (local development).
 export function RoleProvider({ children }) {
-  const [role, setRoleState] = useState(readStoredRole)
+  const { user } = useAuth()
+  const [devRole, setDevRole] = useState(readStoredRole)
+
+  const role = user && ROLES.includes(user.role) ? user.role : devRole
 
   function setRole(next) {
-    setRoleState(next)
+    setDevRole(next)
     try {
       sessionStorage.setItem(KEY, next)
     } catch {
