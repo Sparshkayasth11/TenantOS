@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Mail, Send, Users, ShieldCheck, Clock, CheckCircle2, XCircle, Ban, ChevronDown } from 'lucide-react'
 import { useTheme } from '../theme/ThemeContext'
-import { api, errorMessage } from '../api'
+import { errorMessage } from '../api'
+import { useApi } from '../useApi'
 import AppShell from '../components/AppShell'
 import { useRole } from '../context/RoleContext'
 import './Invites.css'
@@ -25,7 +26,8 @@ function formatDate(value) {
 }
 
 export default function Invites() {
-  const { company, tenant } = useTheme()
+  const { tenant } = useTheme()
+  const client = useApi() // sends the login token (or the dev role while developing)
 
   // DEV ONLY role, picked in the top bar. Real login will replace it.
   const { role: actingRole } = useRole()
@@ -42,7 +44,7 @@ export default function Invites() {
   useEffect(() => {
     let ignore = false // stops an old request from overwriting a newer one
 
-    api(company, actingRole)
+    client
       .get('/api/invites')
       .then((res) => {
         if (!ignore) {
@@ -60,7 +62,7 @@ export default function Invites() {
     return () => {
       ignore = true
     }
-  }, [company, actingRole])
+  }, [client])
 
   // UI convenience only. The server must also enforce this.
   const canInvite = actingRole === 'Admin' || actingRole === 'Manager'
@@ -78,7 +80,7 @@ export default function Invites() {
 
     setSending(true)
     try {
-      const res = await api(company, actingRole).post('/api/invites', {
+      const res = await client.post('/api/invites', {
         email: email.trim(),
         role,
         invitedBy: null,

@@ -6,6 +6,8 @@ import Invites from './pages/Invites'
 import UsersRoles from './pages/UsersRoles'
 import Roles from './pages/Roles'
 import FeatureFlags from './pages/FeatureFlags'
+import { errorMessage } from './api'
+import { useAuth } from './context/AuthContext'
 
 
 
@@ -28,9 +30,10 @@ export default function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const { login } = useAuth()  
 
-
- if (status === 'loading') {
+ 
+if (status === 'loading') {
   return <main className="not-found"><p>Loading…</p></main>
 }
 
@@ -63,20 +66,18 @@ if (status === 'notfound' || !tenant) {
   const initial = tenant.name[0]
   const canSubmit = email.trim() !== '' && password !== '' && !loading
 
-  function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
-    if (password.length < 6) {
-      setError('Password is too short. Enter at least 6 characters.')
-      return
-    }
-    setLoading(true)
-    // Pretend to call the server. Real sign-in comes later.
-    setTimeout(() => {
-      setLoading(false)
-      setError('Sign-in is not connected yet. Please try again later.')
-    }, 1000)
+  async function handleSubmit(e) {
+  e.preventDefault()
+  setError('')
+  setLoading(true)
+  try {
+    const user = await login(email.trim(), password)
+    window.location.assign(user.role === 'Admin' ? '/users' : '/invites')
+  } catch (err) {
+    setError(errorMessage(err))
+    setLoading(false)
   }
+}
 
   return (
     <main

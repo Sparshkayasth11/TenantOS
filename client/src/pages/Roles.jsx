@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react'
 import { KeyRound, Plus, ShieldCheck, Trash2 } from 'lucide-react'
-import { useTheme } from '../theme/ThemeContext'
-import { useRole } from '../context/RoleContext'
-import { api, errorMessage } from '../api'
+import { errorMessage } from '../api'
+import { useApi } from '../useApi'
 import AppShell from '../components/AppShell'
 import './Roles.css'
 
@@ -11,9 +10,7 @@ const RESOURCES = ['invites', 'users', 'roles', 'tenant', 'billing']
 const ACTIONS = ['create', 'read', 'update', 'delete', 'manage']
 
 export default function Roles() {
-  const { company } = useTheme()
-  // DEV ONLY role from the top bar, sent as the x-user-role header
-  const { role } = useRole()
+  const client = useApi() // sends the login token (or the dev role while developing)
 
   const [roles, setRoles] = useState([])
   const [loading, setLoading] = useState(true)
@@ -30,7 +27,7 @@ export default function Roles() {
   useEffect(() => {
     let ignore = false
 
-    api(company, role)
+    client
       .get('/api/roles')
       .then((res) => {
         if (!ignore) {
@@ -48,7 +45,7 @@ export default function Roles() {
     return () => {
       ignore = true
     }
-  }, [company, role])
+  }, [client])
 
   function toggleAction(resource, action) {
     const current = picked[resource] || []
@@ -80,7 +77,7 @@ export default function Roles() {
 
     setSaving(true)
     try {
-      const res = await api(company, role).post('/api/roles', {
+      const res = await client.post('/api/roles', {
         name: trimmed,
         description: description.trim(),
         permissions,
@@ -102,7 +99,7 @@ export default function Roles() {
     if (!window.confirm(`Delete the role "${item.name}"?`)) return
     setListError('')
     try {
-      await api(company, role).delete(`/api/roles/${item._id}`)
+      await client.delete(`/api/roles/${item._id}`)
       setRoles(roles.filter((r) => r._id !== item._id))
     } catch (err) {
       setListError(errorMessage(err))
