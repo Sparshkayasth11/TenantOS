@@ -1,4 +1,4 @@
-import {
+﻿import {
   LayoutDashboard,
   BarChart3,
   Users,
@@ -14,11 +14,16 @@ import {
   Lock,
 } from 'lucide-react'
 import { useTheme } from '../theme/ThemeContext'
-import { useRole, ROLES } from '../context/RoleContext'
+import { useRole } from '../context/RoleContext'
+import { clearAuthToken } from '../api'
 import './AppShell.css'
 
-// Sidebar items. "soon" items are not built yet.
-// "key" is also the feature name RoleContext uses to decide who can see it.
+const BRANDS = [
+  { key: 'alpha', label: 'Alpha Corp' },
+  { key: 'beta', label: 'Beta Labs' },
+  { key: 'gamma', label: 'Gamma Systems' },
+]
+
 const NAV = [
   { key: 'dashboard', label: 'Dashboard', icon: LayoutDashboard, soon: true },
   { key: 'reports', label: 'Reports', icon: BarChart3, soon: true },
@@ -29,20 +34,35 @@ const NAV = [
   { key: 'brand', label: 'Brand Settings', icon: Palette, soon: true },
 ]
 
-// The sidebar and top bar shared by every page inside a workspace.
-//   active : which nav item is highlighted (same as the feature key)
-//   crumb  : text after "Workspace /" in the top bar
-// The page is shown only if the current dev role may open it.
+function userInitials(name) {
+  if (!name) return 'U'
+  return name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('')
+}
+
 export default function AppShell({ active, crumb, children }) {
   const { company, tenant } = useTheme()
-  const { role, setRole, can } = useRole()
+  const { user, setUser, role, can } = useRole()
 
   const logoUrl = tenant?.branding?.logoUrl
   const initial = tenant?.name?.[0] || '?'
-
   const visibleNav = NAV.filter((item) => can(item.key))
   const firstOpenPage = visibleNav.find((item) => item.href)
   const allowed = !active || can(active)
+
+  function handleBrandSwitch(target) {
+    if (!target || target === company) return
+    clearAuthToken()
+    setUser(null)
+    const port = window.location.port ? `:${window.location.port}` : ''
+    window.location.href = `${window.location.protocol}//${target}.lvh.me${port}/`
+  }
+
+  function handleSignOut(e) {
+    e.preventDefault()
+    clearAuthToken()
+    setUser(null)
+    window.location.href = '/'
+  }
 
   return (
     <div className="iv-shell">
@@ -57,7 +77,6 @@ export default function AppShell({ active, crumb, children }) {
             <strong>{tenant?.name}</strong>
             <span>TenantOS workspace</span>
           </div>
-          <ChevronDown size={16} aria-hidden="true" />
         </div>
 
         <p className="iv-nav-label">Workspace</p>
@@ -94,9 +113,9 @@ export default function AppShell({ active, crumb, children }) {
             </span>
           </div>
 
-          <a className="iv-back" href="/">
+          <a className="iv-back" href="/" onClick={handleSignOut}>
             <LogOut size={18} aria-hidden="true" />
-            <span>Back to sign in</span>
+            <span>Sign out</span>
             <ArrowUpRight size={16} aria-hidden="true" />
           </a>
         </div>
@@ -111,14 +130,13 @@ export default function AppShell({ active, crumb, children }) {
           </nav>
 
           <div className="iv-user">
-            {/* DEV ONLY: pick a role to see how the UI changes. Real login replaces this. */}
             <label className="iv-devrole">
-              <span>Acting as (dev only)</span>
+              <span>Switch Brand</span>
               <div className="iv-select">
-                <select value={role} onChange={(e) => setRole(e.target.value)}>
-                  {ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
+                <select value={company} onChange={(e) => handleBrandSwitch(e.target.value)}>
+                  {BRANDS.map((b) => (
+                    <option key={b.key} value={b.key}>
+                      {b.label}
                     </option>
                   ))}
                 </select>
@@ -126,11 +144,11 @@ export default function AppShell({ active, crumb, children }) {
               </div>
             </label>
 
-            <span className="iv-pill">Demo workspace</span>
-            <span className="iv-avatar">DU</span>
+            <span className="iv-pill">{tenant?.subdomain}</span>
+            <span className="iv-avatar">{userInitials(user?.name)}</span>
             <div className="iv-user-text">
-              <strong>Demo User</strong>
-              <span>{role} · Demo</span>
+              <strong>{user?.name || 'Guest'}</strong>
+              <span>{role}</span>
             </div>
           </div>
         </header>
@@ -144,10 +162,7 @@ export default function AppShell({ active, crumb, children }) {
                 <Lock size={24} aria-hidden="true" />
               </span>
               <h1>You don&apos;t have access to this page</h1>
-              <p>
-                The {role} role cannot open it. Change the role at the top of the page to see
-                what other roles can do.
-              </p>
+              <p>The {role} role cannot open it. Sign in as an Admin to manage workspace settings.</p>
               {firstOpenPage && (
                 <a className="iv-noaccess-link" href={firstOpenPage.href}>
                   Go to {firstOpenPage.label}
