@@ -10,7 +10,7 @@ import { tenantResolver } from "./middleware/tenantResolver.js";
 import { requireTenantAuth } from "./middleware/requireTenantAuth.js";
 import invitesRouter from "./routes/invites.js";
 import rolesRouter from "./routes/roles.js";
-import billingRouter from "./routes/billing.js";
+import billingRouter, { recordTenantUsage } from "./routes/billing.js";
 import authRouter from "./routes/auth.js";
 import projectsRouter from "./routes/projects.js";
 import masterTenantsRouter from "./routes/masterTenants.js";
@@ -50,9 +50,9 @@ app.get("/api/tenant/config", tenantResolver, (req, res) => {
 app.use("/api/auth", tenantResolver, authRouter);
 app.use("/api/projects", tenantResolver, requireTenantAuth, projectsRouter);
 app.use("/api/users", tenantResolver, requireTenantAuth, usersRouter);
-app.use("/api/invites", tenantResolver, invitesRouter);
-app.use("/api/roles", tenantResolver, rolesRouter);
-app.use("/api/billing", tenantResolver, billingRouter);
+app.use("/api/invites", tenantResolver, requireTenantAuth, recordTenantUsage, invitesRouter);
+app.use("/api/roles", tenantResolver, requireTenantAuth, recordTenantUsage, rolesRouter);
+app.use("/api/billing", tenantResolver, requireTenantAuth, recordTenantUsage, billingRouter);
 app.use("/api/master/tenants", masterTenantsRouter);
 app.use("/api/audit-logs", tenantResolver, requireTenantAuth, auditLogsRouter);
 
